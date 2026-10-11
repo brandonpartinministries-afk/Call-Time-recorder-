@@ -10,11 +10,12 @@
 <meta name="theme-color" content="#0b4f9c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Transport Log">
+<script>try{var L=JSON.parse(localStorage.getItem("transportLog.layout"))||{};for(var k in L)document.documentElement.dataset[k]=L[k];}catch(e){}</script>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#15202b;--mute:#5b6773;--line:#d5dae0;--blue:#0b4f9c;--red:#c8262b;--ok:#157347}
 @media(prefers-color-scheme:dark){:root{--bg:#10151b;--card:#18202a;--ink:#eef2f6;--mute:#9aa7b4;--line:#2b3744;--blue:#5aa2f0;--red:#ff6b6e;--ok:#4cc38a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .stripe{height:12px;background:repeating-linear-gradient(135deg,var(--red) 0 16px,#fff 16px 32px,var(--blue) 32px 48px,#fff 48px 64px)}
 main{max-width:720px;margin:0 auto;padding:16px}
 .logo{display:block;width:96px;height:96px;margin:8px auto 0;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
@@ -26,7 +27,7 @@ h2{font-size:1.1rem;margin:0 0 12px}
 .sub{color:var(--mute);margin:0 0 16px;font-size:.9rem}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:48px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:48px;font-size:max(16px,1rem)}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .grid>div,.row>div{min-width:0}
@@ -34,6 +35,7 @@ input[type=date],input[type=time],input[type=search]{-webkit-appearance:none;app
 .full{grid-column:1/-1}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
 .row button{min-height:48px}
+input.tm{font-variant-numeric:tabular-nums;letter-spacing:.5px}
 button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px;cursor:pointer}
 button.now,button.nowc{border-color:var(--blue);color:var(--blue)}
 button.primary{background:var(--blue);border-color:var(--blue);color:#fff;min-height:52px;width:100%}
@@ -119,6 +121,36 @@ button.danger{color:var(--red)}
   #report .sub td{font-size:9px;color:#333;border-top:0}
   #report tfoot td{font-weight:700;background:#f3f3f3}
 }
+
+/* ---- layout settings (html[data-*] set from the Layout settings box) ---- */
+html[data-size="s"]{font-size:94%}
+html[data-size="l"]{font-size:112%}
+html[data-size="xl"]{font-size:128%}
+html[data-width="wide"] main{max-width:1000px}
+html[data-width="full"] main{max-width:none}
+html[data-cols="1"] .grid,html[data-cols="1"] .row{grid-template-columns:minmax(0,1fr)}
+html[data-cols="3"] .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mainSecs{display:flex;flex-direction:column}
+html[data-order="runs"] #secRuns{order:-1}
+html[data-density="compact"] section{padding:10px;margin-bottom:10px}
+html[data-density="compact"] input:not([type=checkbox]),html[data-density="compact"] select,html[data-density="compact"] textarea{min-height:40px;padding:8px}
+html[data-density="compact"] .grid{gap:10px}
+html[data-density="compact"] .row{gap:8px}
+html[data-density="compact"] .row button{min-height:40px}
+html[data-density="compact"] button.primary{min-height:44px}
+html[data-density="compact"] .trip{padding:8px 0}
+html[data-density="compact"] h2{margin-bottom:8px}
+html[data-clock="0"] .clock,html[data-logo="0"] .logo,html[data-intro="0"] .sub,html[data-backup="0"] #abBox,
+html[data-care="0"] #careSec,html[data-cancel="0"] #cancelSec,html[data-totals="0"] #bdBox,html[data-notes="0"] #notesWrap{display:none}
+.ordgrp{margin:6px 0 10px}
+.ordrow{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--line)}
+.ordrow span{flex:1;min-width:0}
+.ordrow button{min-height:40px;min-width:48px;padding:4px 10px;flex:none}
+.setgrp{margin:10px 0}
+.setgrp>label{margin-bottom:2px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.95rem;margin:0;min-height:36px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;padding:0;margin:0;accent-color:var(--blue)}
+.chks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px}
 </style>
 </head>
 <body>
@@ -142,13 +174,37 @@ button.danger{color:var(--red)}
 <div class="banner" id="backupBanner" hidden><span id="backupText"></span>
 <div class="actions" style="margin-top:8px"><button type="button" id="backupNow" style="min-height:40px">Export now</button><button type="button" id="backupLater" style="min-height:40px">Remind me tomorrow</button></div></div>
 
+<details class="bdwrap" id="setBox"><summary>Layout settings</summary>
+<p class="note">Changes apply right away and are remembered on this device.</p>
+<div class="setgrp"><label>Text size</label><div class="chips" data-set="size"><button type="button" class="chip" data-val="s">Small</button><button type="button" class="chip" data-val="m">Normal</button><button type="button" class="chip" data-val="l">Large</button><button type="button" class="chip" data-val="xl">Extra large</button></div></div>
+<div class="setgrp"><label>Spacing</label><div class="chips" data-set="density"><button type="button" class="chip" data-val="comfy">Comfortable</button><button type="button" class="chip" data-val="compact">Compact</button></div></div>
+<div class="setgrp"><label>Page width</label><div class="chips" data-set="width"><button type="button" class="chip" data-val="narrow">Narrow</button><button type="button" class="chip" data-val="wide">Wide</button><button type="button" class="chip" data-val="full">Full screen</button></div></div>
+<div class="setgrp"><label>Form columns (3 works best with Wide or Full screen)</label><div class="chips" data-set="cols"><button type="button" class="chip" data-val="1">1</button><button type="button" class="chip" data-val="2">2</button><button type="button" class="chip" data-val="3">3</button></div></div>
+<div class="setgrp"><label>Section order</label><div class="chips" data-set="order"><button type="button" class="chip" data-val="form">New run first</button><button type="button" class="chip" data-val="runs">Saved runs first</button></div></div>
+<div class="setgrp"><label>Show these</label><div class="chks">
+<label class="chk"><input type="checkbox" data-toggle="clock"> Clock</label>
+<label class="chk"><input type="checkbox" data-toggle="logo"> Logo</label>
+<label class="chk"><input type="checkbox" data-toggle="intro"> Intro text</label>
+<label class="chk"><input type="checkbox" data-toggle="backup"> Automatic backup box</label>
+<label class="chk"><input type="checkbox" data-toggle="care"> Patient care times</label>
+<label class="chk"><input type="checkbox" data-toggle="cancel"> Call cancelled section</label>
+<label class="chk"><input type="checkbox" data-toggle="notes"> Notes box</label>
+<label class="chk"><input type="checkbox" data-toggle="totals"> Totals by unit or crew</label>
+</div></div>
+<div class="setgrp"><label>Order of the times on the form (also sets the Stamp now sequence)</label>
+<p class="note" style="margin:0 0 4px">Move a time up or down with the arrows. Patient care times are ordered separately.</p>
+<div class="ordgrp" id="ordRun"></div><label style="margin-top:8px">Patient care times</label><div class="ordgrp" id="ordCare"></div></div>
+<div class="actions"><button type="button" id="layReset" style="min-height:40px">Reset layout to default</button></div>
+</details>
+
 <details class="bdwrap" id="abBox"><summary>Automatic backup file</summary>
 <p class="note" id="abStatus"></p>
 <div class="actions" style="margin-top:6px"><button type="button" id="abChoose" style="min-height:40px" hidden>Choose backup file</button><button type="button" id="abResume" style="min-height:40px" hidden>Allow backups again</button><button type="button" id="abNow" style="min-height:40px">Back up now</button></div>
 <label id="abDlWrap" style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink)"><input type="checkbox" id="abDl" style="width:22px;height:22px;min-height:0;margin:0;accent-color:var(--blue)"> Download a backup file after saving runs (at most once an hour)</label>
 </details>
 
-<section>
+<div id="mainSecs">
+<section id="secNew">
 <h2 id="formTitle">New run</h2>
 <p class="banner" id="editBanner" hidden></p>
 <p class="note" id="prefillNote" hidden style="margin:-4px 0 12px"></p>
@@ -172,6 +228,7 @@ button.danger{color:var(--red)}
 <button type="button" class="primary" id="stamp" style="margin-bottom:12px">Stamp now</button>
 <div id="stops"></div>
 
+<div id="cancelSec">
 <h2 style="margin-top:20px">Call cancelled</h2>
 <div class="grid">
 <div class="full"><label for="c_stage">Cancellation</label>
@@ -180,9 +237,10 @@ button.danger{color:var(--red)}
 <div id="cancelBox" hidden>
 <div class="grid" style="margin-top:12px">
 <div class="full"><label for="c_time">Time cancelled<span class="ts" id="ts_cancel"></span></label>
-<div class="row"><input type="time" step="1" id="c_time"><button type="button" class="nowc" id="c_now">Set to now</button></div></div>
+<div class="row"><input type="text" inputmode="numeric" placeholder="HH:MM:SS" maxlength="8" autocomplete="off" class="tm" id="c_time"><button type="button" class="nowc" id="c_now">Set to now</button></div></div>
 <div class="full"><label for="c_reason">Reason for cancellation</label><input id="c_reason" autocomplete="off"></div>
 <div class="full"><label for="c_by">Person cancelling</label><input id="c_by" autocomplete="off"></div>
+</div>
 </div>
 </div>
 
@@ -190,13 +248,13 @@ button.danger{color:var(--red)}
 <p class="note" id="autosaveNote" role="status" aria-live="polite" style="margin:8px 0 0"></p>
 <div class="calc" id="calc"></div>
 
-<div class="full" style="margin-top:12px"><label for="notes">Notes (no patient names or identifiers)</label><textarea id="notes" rows="2"></textarea></div>
+<div class="full" id="notesWrap" style="margin-top:12px"><label for="notes">Notes (no patient names or identifiers)</label><textarea id="notes" rows="2"></textarea></div>
 <div class="actions" style="margin-top:16px"><button class="primary" id="save">Save run</button></div>
 <div class="actions"><button id="clear">Clear form</button></div>
 </form>
 </section>
 
-<section>
+<section id="secRuns">
 <h2>Saved runs</h2>
 <div class="grid" style="margin-bottom:12px">
 <div class="full"><label for="q">Search</label><input type="search" id="q" placeholder="Run, unit, crew, location, outcome, notes"></div>
@@ -206,7 +264,7 @@ button.danger{color:var(--red)}
 <div class="full"><button type="button" id="clearFilter" style="width:100%;min-height:44px">Clear search and dates</button></div>
 </div>
 <div class="tot" id="tot"></div>
-<details class="bdwrap"><summary>Totals by unit or crew</summary>
+<details class="bdwrap" id="bdBox"><summary>Totals by unit or crew</summary>
 <div class="actions" style="margin-top:6px"><button type="button" id="bdUnit" style="min-height:40px">By unit</button><button type="button" id="bdCrew" style="min-height:40px">By crew</button></div>
 <div id="bdTable"></div></details>
 <div id="list"></div>
@@ -214,6 +272,7 @@ button.danger{color:var(--red)}
 <input type="file" id="impFile" accept=".csv,text/csv" style="display:none">
 <p class="note" id="storageNote">Data lives in this browser only. Export a CSV regularly. Clearing browser data erases it.</p>
 </section>
+</div>
 </main>
 
 <div class="toast" id="undoBar" role="status" aria-live="polite" hidden><span>Run deleted.</span><button type="button" id="undoBtn">Undo</button></div>
@@ -222,7 +281,7 @@ button.danger{color:var(--red)}
 <div id="report"></div>
 
 <script>
-const KEY = "transportLog.v1";
+const KEY = "transportLog.v1", LAYKEY = "transportLog.layout";
 const STOPS = [
   ["disp", "Dispatched"],
   ["enr", "Enroute"],
@@ -243,10 +302,48 @@ const STOPS = [
 ];
 // Patient-care times can happen in any order, so they skip the time-order check and the "Stamp now" sequence.
 const CARE = ["bv", "ia", "cprs", "cpre", "radio", "sa", "tc"];
+const TOKEY = "transportLog.timeOrder";
+try { const o = JSON.parse(localStorage.getItem(TOKEY)); if (Array.isArray(o)) { const ix = k => { const i = o.indexOf(k); return i < 0 ? 999 : i; }; STOPS.sort((a, b) => ix(a[0]) - ix(b[0])); } } catch {}
 const isCare = k => CARE.includes(k);
 const hasOdo = k => !isCare(k) && k !== "enr" && k !== "staged" && k !== "pt";
 const skipStamp = k => isCare(k) || k === "staged";
 const $ = id => document.getElementById(id);
+// Every timestamp is shown as HH:MM:SS (24-hour). Older saved times without seconds get ":00".
+const hms = v => { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(v ?? "").trim()); return m ? m[1].padStart(2, "0") + ":" + m[2] + ":" + (m[3] || "00") : (v ?? ""); };
+// Time boxes: type digits only (e.g. 143005) and the colons are added. Format is HH:MM:SS, 24-hour.
+const fmtTyped = digits => {
+  const max = [2, 5, 5], out = []; let i = 0;
+  for (let g = 0; g < 3 && i < digits.length; g++) {
+    if (+digits[i] > max[g]) { out.push("0" + digits[i]); i += 1; }
+    else { const part = digits.slice(i, i + 2); out.push(part); i += part.length; }
+  }
+  return out.join(":");
+};
+const normTime = v => {
+  v = String(v || "").trim(); if (!v) return "";
+  const p = v.split(":").map(x => x.replace(/\D/g, ""));
+  if (p.length === 1 && p[0].length > 2) return normTime(fmtTyped(p[0].slice(0, 6)));
+  const c = (x, m) => String(Math.min(m, parseInt(x || "0", 10) || 0)).padStart(2, "0");
+  return c(p[0], 23) + ":" + c(p[1], 59) + ":" + c(p[2], 59);
+};
+const normAllTimes = () => document.querySelectorAll("input.tm").forEach(i => { if (i.value) i.value = normTime(i.value); });
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.classList || !t.classList.contains("tm")) return;
+  const atEnd = t.selectionStart >= t.value.length;
+  const before = t.value.slice(0, t.selectionStart).replace(/\D/g, "").length;
+  const digits = t.value.replace(/\D/g, "").slice(0, 6), f = fmtTyped(digits);
+  if (f !== t.value) {
+    t.value = f;
+    let pos = f.length;
+    if (!atEnd) { let n = 0; pos = 0; while (pos < f.length && n < before) { if (/\d/.test(f[pos])) n++; pos++; } }
+    try { t.setSelectionRange(pos, pos); } catch {}
+  }
+});
+document.addEventListener("focusout", e => {
+  const t = e.target; if (!t.classList || !t.classList.contains("tm") || !t.value) return;
+  const n = normTime(t.value); if (n !== t.value) { t.value = n; update(); }
+});
+const dtHMS = d => { const z = n => String(n).padStart(2, "0"); return z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()); };
 let editingId = null;
 let agencies = [], curId = "";
 
@@ -276,18 +373,69 @@ async function recoverFromMirror() {
     if (have === null) { try { localStorage.setItem(k, v); if (k === KEY || k === AGKEY) restored = true; } catch {} }
   }
   mirrorOn = true;
-  for (const k of [KEY, AGKEY, CKEY, DKEY, LKEY, SKEY]) { try { const v = localStorage.getItem(k); if (v !== null) mirror(k, v); } catch {} }
+  for (const k of [KEY, AGKEY, CKEY, DKEY, LKEY, SKEY, LAYKEY, TOKEY]) { try { const v = localStorage.getItem(k); if (v !== null) mirror(k, v); } catch {} }
   return restored;
 }
 
+// ---- layout settings: saved as one small object and applied as data-* attributes on <html> ----
+const LAYDEF = { size: "m", density: "comfy", width: "narrow", cols: "2", order: "form", clock: "1", logo: "1", intro: "1", backup: "1", care: "1", cancel: "1", notes: "1", totals: "1" };
+let layout = {};
+try { layout = JSON.parse(localStorage.getItem(LAYKEY)) || {}; } catch {}
+function applyLayout() {
+  Object.keys(LAYDEF).forEach(k => { document.documentElement.dataset[k] = layout[k] ?? LAYDEF[k]; });
+  document.querySelectorAll("#setBox [data-set]").forEach(g => g.querySelectorAll("[data-val]").forEach(b => {
+    const on = b.dataset.val === (layout[g.dataset.set] ?? LAYDEF[g.dataset.set]); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  }));
+  document.querySelectorAll("#setBox input[data-toggle]").forEach(c => { c.checked = (layout[c.dataset.toggle] ?? LAYDEF[c.dataset.toggle]) !== "0"; });
+}
+const saveLayout = () => { try { put(LAYKEY, JSON.stringify(layout)); } catch {} applyLayout(); };
+$("setBox").addEventListener("click", e => {
+  const b = e.target.closest("[data-val]"); if (!b) return;
+  layout[b.parentNode.dataset.set] = b.dataset.val; saveLayout();
+});
+$("setBox").addEventListener("change", e => {
+  const c = e.target.closest("input[data-toggle]"); if (!c) return;
+  layout[c.dataset.toggle] = c.checked ? "1" : "0"; saveLayout();
+});
+const ORIG = ["disp", "enr", "staged", "scene", "pt", "left", "dest", "avail", "base", "bv", "ia", "cprs", "cpre", "radio", "sa", "tc"];
+function renderOrderUi() {
+  [["ordRun", false], ["ordCare", true]].forEach(([id, care]) => {
+    const list = STOPS.filter(([k]) => isCare(k) === care);
+    $(id).innerHTML = list.map(([k, n], i) => `<div class="ordrow"><span>${n}</span>` +
+      `<button type="button" data-mv="-1" data-k="${k}" aria-label="Move ${n} up"${i === 0 ? " disabled" : ""}>▲</button>` +
+      `<button type="button" data-mv="1" data-k="${k}" aria-label="Move ${n} down"${i === list.length - 1 ? " disabled" : ""}>▼</button></div>`).join("");
+  });
+}
+function placeStops() {
+  STOPS.forEach(([k]) => { const el = document.querySelector('.stop[data-k="' + k + '"]'); if (el) $(isCare(k) ? "careStops" : "runStops").appendChild(el); });
+}
+function moveStop(k, dir) {
+  const i = STOPS.findIndex(x => x[0] === k); if (i < 0) return;
+  let j = i + dir; while (j >= 0 && j < STOPS.length && isCare(STOPS[j][0]) !== isCare(k)) j += dir;
+  if (j < 0 || j >= STOPS.length) return;
+  [STOPS[i], STOPS[j]] = [STOPS[j], STOPS[i]];
+  try { put(TOKEY, JSON.stringify(STOPS.map(x => x[0]))); } catch {}
+  placeStops(); renderOrderUi(); update(); render();
+}
+$("setBox").addEventListener("click", e => { const b = e.target.closest("button[data-mv]"); if (b && !b.disabled) moveStop(b.dataset.k, +b.dataset.mv); });
+$("layReset").onclick = () => {
+  layout = {}; try { del(LAYKEY); del(TOKEY); } catch {}
+  STOPS.sort((a, b) => ORIG.indexOf(a[0]) - ORIG.indexOf(b[0]));
+  placeStops(); renderOrderUi(); applyLayout(); update(); render();
+};
+renderOrderUi();
+applyLayout();
+
 // Build time + odometer rows
 const vitalsHtml = `<div id="vitalsBox" style="margin-bottom:10px"><div id="vitalsList"></div><button type="button" class="nowc" id="vitalsAdd" style="min-height:40px;width:100%">+ Add vitals time</button></div>`;
-$("stops").innerHTML = STOPS.map(([k, name]) => `${k === CARE[0] ? '<h2 style="margin-top:20px">Patient care times</h2>' : ""}
+const stopHtml = ([k, name]) => `<div class="stop" data-k="${k}">
   <div class="row" style="margin-bottom:10px">
-    <div${hasOdo(k) ? "" : ' style="grid-column:1/-1"'}><label for="t_${k}">${name} time<span class="ts" id="ts_${k}"></span></label><input type="time" step="1" id="t_${k}"></div>
+    <div${hasOdo(k) ? "" : ' style="grid-column:1/-1"'}><label for="t_${k}">${name} time<span class="ts" id="ts_${k}"></span></label><input type="text" inputmode="numeric" placeholder="HH:MM:SS" maxlength="8" autocomplete="off" class="tm" id="t_${k}"></div>
     ${hasOdo(k) ? `<div><label for="o_${k}">${name} odometer</label><input type="number" step="0.1" min="0" inputmode="decimal" id="o_${k}"></div>` : ""}
     <button type="button" class="now" data-k="${k}" style="grid-column:1/-1;min-height:40px">Set ${name.toLowerCase()} time to now</button>
-  </div>${k === "bv" ? vitalsHtml : ""}`).join("");
+  </div>${k === "bv" ? vitalsHtml : ""}</div>`;
+$("stops").innerHTML = `<div id="runStops">${STOPS.filter(([k]) => !isCare(k)).map(stopHtml).join("")}</div>` +
+  `<div id="careSec"><h2 style="margin-top:20px">Patient care times</h2><div id="careStops">${STOPS.filter(([k]) => isCare(k)).map(stopHtml).join("")}</div></div>`;
 
 document.querySelectorAll(".now").forEach(b => b.onclick = () => {
   const d = new Date();
@@ -300,9 +448,9 @@ const renumberVitals = () => document.querySelectorAll("#vitalsList .vrow").forE
 function addVitalsRow(v) {
   const id = "vt_" + (++vitalsSeq), d = document.createElement("div");
   d.className = "row vrow"; d.style.marginBottom = "10px";
-  d.innerHTML = `<div><label for="${id}">Repeat vitals time</label><input type="time" step="1" class="vt" id="${id}"></div><div style="display:flex;gap:8px"><button type="button" class="nowc vnow" style="flex:1">Now</button><button type="button" class="danger vdel" style="flex:1">Delete</button></div>`;
+  d.innerHTML = `<div><label for="${id}">Repeat vitals time</label><input type="text" inputmode="numeric" placeholder="HH:MM:SS" maxlength="8" autocomplete="off" class="vt tm" id="${id}"></div><div style="display:flex;gap:8px"><button type="button" class="nowc vnow" style="flex:1">Now</button><button type="button" class="danger vdel" style="flex:1">Delete</button></div>`;
   $("vitalsList").appendChild(d);
-  d.querySelector("input").value = v || "";
+  d.querySelector("input").value = v ? hms(v) : "";
   renumberVitals();
 }
 const setVitals = list => { $("vitalsList").innerHTML = ""; (list || []).forEach(v => addVitalsRow(v)); };
@@ -339,7 +487,7 @@ function readCancel() {
 }
 const cancelParts = r => {
   const c = r.cancel || {};
-  return c.stage ? [c.stage + (c.time ? " at " + c.time : ""), c.reason ? "Reason: " + c.reason : "", c.by ? "Cancelled by: " + c.by : ""].filter(Boolean) : [];
+  return c.stage ? [c.stage + (c.time ? " at " + hms(c.time) : ""), c.reason ? "Reason: " + c.reason : "", c.by ? "Cancelled by: " + c.by : ""].filter(Boolean) : [];
 };
 
 function readForm() {
@@ -357,7 +505,7 @@ function checks(r) {
   STOPS.forEach(([k, name]) => {
     const t = r.t[k], o = r.o[k];
     if (t && !isCare(k)) {
-      if (pt && gap(pt.t, t) > 43200) w.push(name + " time (" + t + ") is earlier than " + pt.n.toLowerCase() + " (" + pt.t + ").");
+      if (pt && gap(pt.t, t) > 43200) w.push(name + " time (" + hms(t) + ") is earlier than " + pt.n.toLowerCase() + " (" + hms(pt.t) + ").");
       pt = { t, n: name };
     }
     if (o !== "" && o != null) {
@@ -377,9 +525,9 @@ function update() {
     [fmtDur(f.response), "Response time"], [fmtDur(f.onScene), "On scene"], [fmtDur(f.transport), "Transport time"],
     [fmtMi(f.responseMi), "Response miles"], [fmtMi(f.loadedMi), "Loaded miles"], [fmtMi(f.totalMi), "Total miles"]
   ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
-  STOPS.forEach(([k]) => { const v = $("t_" + k).value; $("ts_" + k).textContent = v.length > 5 ? v : ""; });
+  STOPS.forEach(([k]) => { const v = $("t_" + k).value; $("ts_" + k).textContent = /^\d{2}:\d{2}:\d{2}$/.test(v) ? v : ""; });
   $("cancelBox").hidden = !$("c_stage").value;
-  const ct = $("c_time").value; $("ts_cancel").textContent = ct.length > 5 ? ct : "";
+  const ct = $("c_time").value; $("ts_cancel").textContent = /^\d{2}:\d{2}:\d{2}$/.test(ct) ? ct : "";
   saveDraft();
   renderChips();
   updateStamp();
@@ -411,7 +559,7 @@ function render() {
     const f = figures(r);
     const shown = STOPS.filter(([k]) => r.t[k] || (r.o[k] !== "" && r.o[k] != null));
     const log = shown.length ? `<div class="stoplog"><span class="h"></span><span class="h r">Time</span><span class="h r">Odometer</span>` +
-      shown.map(([k, n]) => `<span>${n}</span><b>${esc(r.t[k]) || "–"}</b><b>${hasOdo(k) ? (esc(r.o[k]) || "–") : ""}</b>`).join("") + `</div>` : "";
+      shown.map(([k, n]) => `<span>${n}</span><b>${esc(hms(r.t[k])) || "–"}</b><b>${hasOdo(k) ? (esc(r.o[k]) || "–") : ""}</b>`).join("") + `</div>` : "";
     return `<div class="trip">
       <h3>${esc(r.date)} &nbsp;Run ${esc(r.run) || "–"} (${esc(r.type)})</h3>
       <p>${esc(r.from) || "?"} to ${esc(r.to) || "?"}${r.unit ? " in unit " + esc(r.unit) : ""}</p>
@@ -421,7 +569,7 @@ function render() {
       <p class="nums">Response ${fmtDur(f.response)}, scene ${fmtDur(f.onScene)}, transport ${fmtDur(f.transport)}, total ${fmtDur(f.total)}</p>
       <p class="nums">Loaded ${fmtMi(f.loadedMi)}, total ${fmtMi(f.totalMi)}</p>
       ${log}
-      ${(r.vitals || []).length ? `<p class="nums">Repeat vitals: ${r.vitals.map(esc).join(", ")}</p>` : ""}
+      ${(r.vitals || []).length ? `<p class="nums">Repeat vitals: ${r.vitals.map(v => esc(hms(v))).join(", ")}</p>` : ""}
       ${r.notes ? `<p>${esc(r.notes)}</p>` : ""}
       <div class="actions" style="margin-top:6px"><button data-edit="${r.id}" style="min-height:40px">Edit</button><button data-dup="${r.id}" style="min-height:40px">Duplicate</button><button class="danger" data-del="${r.id}" style="min-height:40px">Delete</button></div>
     </div>`;
@@ -515,7 +663,7 @@ function saveDraft() {
     if (!hasContent()) { del(DKEY); if (note) note.textContent = ""; return; }
     const r = readForm(); r.editingId = editingId; r.agency = curId; delete r.id;
     put(DKEY, JSON.stringify(r));
-    if (note) note.textContent = "Autosaved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    if (note) note.textContent = "Autosaved " + dtHMS(new Date());
   } catch { if (note) note.textContent = "Autosave failed. Export a CSV to be safe."; }
 }
 // Autosave: on every edit (update), every 10 seconds, and whenever the page is hidden, switched away from, or closed.
@@ -536,8 +684,8 @@ function fillForm(r) {
   setSel($("type"), r.type || "Emergency"); setSel($("priority"), r.priority); setSel($("outcome"), r.outcome);
   $("from").value = r.from || ""; $("to").value = r.to || ""; $("notes").value = r.notes || "";
   const c = r.cancel || {};
-  setSel($("c_stage"), c.stage); $("c_time").value = c.time || ""; $("c_reason").value = c.reason || ""; $("c_by").value = c.by || "";
-  STOPS.forEach(([k]) => { $("t_" + k).value = (r.t || {})[k] || ""; if (hasOdo(k)) $("o_" + k).value = (r.o || {})[k] ?? ""; });
+  setSel($("c_stage"), c.stage); $("c_time").value = c.time ? hms(c.time) : ""; $("c_reason").value = c.reason || ""; $("c_by").value = c.by || "";
+  STOPS.forEach(([k]) => { $("t_" + k).value = (r.t || {})[k] ? hms(r.t[k]) : ""; if (hasOdo(k)) $("o_" + k).value = (r.o || {})[k] ?? ""; });
   setVitals(r.vitals);
 }
 
@@ -750,15 +898,15 @@ function buildReport() {
   const rows = runs.map((r, i) => {
     const f = figs[i];
     const shown = STOPS.filter(([k]) => r.t[k] || (r.o[k] !== "" && r.o[k] != null));
-    const parts = shown.map(([k, n]) => esc(n + " " + (r.t[k] || "–") + (hasOdo(k) ? " · " + ((r.o[k] !== "" && r.o[k] != null) ? r.o[k] : "–") : "")));
-    if ((r.vitals || []).length) parts.push(esc("Repeat vitals " + r.vitals.join(", ")));
+    const parts = shown.map(([k, n]) => esc(n + " " + (r.t[k] ? hms(r.t[k]) : "–") + (hasOdo(k) ? " · " + ((r.o[k] !== "" && r.o[k] != null) ? r.o[k] : "–") : "")));
+    if ((r.vitals || []).length) parts.push(esc("Repeat vitals " + r.vitals.map(hms).join(", ")));
     const sub = parts.length ? `<tr class="sub"><td colspan="13">` + parts.join("&nbsp;&nbsp;|&nbsp;&nbsp;") + `</td></tr>` : "";
     return `<tbody><tr><td>${esc(r.date)}</td><td>${esc(r.run)}</td><td>${esc(r.type)}${r.priority ? "<br>" + esc(r.priority) : ""}</td><td>${esc(r.unit)}</td>` +
       `<td>${crewLabel(r).map(esc).join(", ")}</td><td>${esc(r.from) || "?"} to ${esc(r.to) || "?"}</td><td>${esc(r.outcome)}${cancelParts(r).length ? "<br>" + cancelParts(r).map(esc).join("<br>") : ""}</td>` +
       `<td>${fmtDur(f.response)}</td><td>${fmtDur(f.onScene)}</td><td>${fmtDur(f.transport)}</td><td>${fmtDur(f.total)}</td><td>${fmtMi(f.loadedMi)}</td><td>${fmtMi(f.totalMi)}</td></tr>${sub}</tbody>`;
   }).join("");
   $("report").innerHTML = `<h1>${curAgency() ? esc(curAgency().name) + ": " : ""}Transport report</h1>
-    <p>${esc(range)}${q ? " · search: " + esc(q) : ""} · ${runs.length} run${runs.length === 1 ? "" : "s"} · printed ${esc(new Date().toLocaleString())}</p>
+    <p>${esc(range)}${q ? " · search: " + esc(q) : ""} · ${runs.length} run${runs.length === 1 ? "" : "s"} · printed ${esc(new Date().toLocaleDateString("en-CA") + " " + dtHMS(new Date()))}</p>
     <table><thead><tr><th>Date</th><th>Run</th><th>Type</th><th>Unit</th><th>Crew</th><th>Route</th><th>Outcome</th><th>Response</th><th>On scene</th><th>Transport</th><th>Total time</th><th>Loaded mi</th><th>Total mi</th></tr></thead>
     ${rows}
     <tfoot><tr><td colspan="7">Totals, with average times</td><td>${av("response")}</td><td>${av("onScene")}</td><td>${av("transport")}</td><td>${av("total")}</td><td>${sum("loadedMi").toFixed(1)} mi</td><td>${sum("totalMi").toFixed(1)} mi</td></tr></tfoot></table>`;
@@ -785,6 +933,7 @@ function startEdit(id) {
 }
 
 $("save").onclick = () => {
+  normAllTimes();
   const r = readForm();
   if (!curId) { alert("Add an agency first (at the top of the page)."); return; }
   if (!r.date) { alert("Enter a date."); return; }
@@ -826,8 +975,8 @@ function buildCsv(runs) {
   const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const rows = runs.map(r => {
     const f = figures(r);
-    const row = [agencyName(r.agency), r.date, r.run, r.type, r.unit, crewList(r.crew).join("; "), r.lead || "", r.driver || "", r.priority, r.outcome, r.from, r.to, r.cancel?.stage, r.cancel?.time, r.cancel?.reason, r.cancel?.by, (r.vitals || []).join("; ")];
-    STOPS.forEach(([k]) => row.push(...(hasOdo(k) ? [r.t[k], r.o[k]] : [r.t[k]])));
+    const row = [agencyName(r.agency), r.date, r.run, r.type, r.unit, crewList(r.crew).join("; "), r.lead || "", r.driver || "", r.priority, r.outcome, r.from, r.to, r.cancel?.stage, hms(r.cancel?.time), r.cancel?.reason, r.cancel?.by, (r.vitals || []).map(hms).join("; ")];
+    STOPS.forEach(([k]) => row.push(...(hasOdo(k) ? [hms(r.t[k]), r.o[k]] : [hms(r.t[k])])));
     row.push(...[f.response, f.onScene, f.transport, f.total].map(x => x == null ? "" : (x / 60).toFixed(2)), f.responseMi?.toFixed(1), f.loadedMi?.toFixed(1), f.totalMi?.toFixed(1), r.notes);
     return row.map(q).join(",");
   });
@@ -869,7 +1018,7 @@ async function bkLoadHandle() {
   return new Promise(res => { try { const q = db.transaction("h").objectStore("h").get("file"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch { res(null); } });
 }
 const bkAutoDownloadOn = () => { try { return localStorage.getItem(ABKEY) !== "0"; } catch { return true; } };
-const bkStamp = () => new Date().toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const bkStamp = () => (d => d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + dtHMS(d))(new Date());
 
 function renderBackupUi() {
   $("abChoose").hidden = !fsOK;
@@ -963,7 +1112,7 @@ $("abDl").onchange = e => { try { put(ABKEY, e.target.checked ? "1" : "0"); } ca
 
 function tick() {
   const d = new Date();
-  $("clockTime").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  $("clockTime").textContent = dtHMS(d);
   $("clockDate").textContent = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 tick(); setInterval(tick, 1000);
