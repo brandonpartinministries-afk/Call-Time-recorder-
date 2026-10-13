@@ -467,6 +467,17 @@ const mi = (a, b) => { if (a === "" || b === "" || a == null || b == null) retur
 const fmtDur = s => { if (s == null) return "–"; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + "h " + m + "m " + x + "s" : m ? m + "m " + x + "s" : x + "s"; };
 const fmtMi = x => x == null ? "–" : x.toFixed(1) + " mi";
 
+// Total miles = every mile driven: from the dispatch odometer to the furthest odometer reading on the run
+// (scene, left scene, destination, back in service, back at base), so the return trip is included.
+function totalMiles(o) {
+  const start = parseFloat(o.disp);
+  if (isNaN(start)) return null;
+  const vals = Object.keys(o).filter(k => k !== "disp").map(k => parseFloat(o[k])).filter(v => !isNaN(v));
+  if (!vals.length) return null;
+  const d = Math.max(...vals) - start;
+  return d < 0 ? null : d;
+}
+
 function figures(r) {
   return {
     response: gap(r.t.disp, r.t.scene),
@@ -475,7 +486,7 @@ function figures(r) {
     total: gap(r.t.disp, r.t.avail || r.t.dest),
     responseMi: mi(r.o.disp, r.o.scene),
     loadedMi: mi(r.o.left, r.o.dest),
-    totalMi: mi(r.o.disp, r.o.avail !== "" && r.o.avail != null ? r.o.avail : r.o.dest)
+    totalMi: totalMiles(r.o)
   };
 }
 
