@@ -151,6 +151,19 @@ html[data-care="0"] #careSec,html[data-cancel="0"] #cancelSec,html[data-totals="
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.95rem;margin:0;min-height:36px;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;padding:0;margin:0;accent-color:var(--blue)}
 .chks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px}
+.stampbar{position:sticky;top:8px;z-index:5;display:flex;gap:8px;margin-bottom:12px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.stampbar .primary{flex:1;width:auto;min-height:60px;font-size:1.15rem}
+.stampbar #unstamp{min-height:60px}
+html:not([data-rownow="1"]) .now.seqnow{display:none}
+.fold{margin-top:20px;border-top:1px solid var(--line);padding-top:2px}
+.fold>summary{font-size:1.1rem;font-weight:700;cursor:pointer;padding:10px 0;min-height:44px;display:flex;align-items:center;gap:8px}
+.fold[open]>summary{margin-bottom:8px}
+.foldnote{font-size:.85rem;font-weight:500;color:var(--mute)}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.qbtn{min-height:46px;padding:8px 14px;flex:1 1 auto}
+html:not([data-quick="0"]) select#priority,html:not([data-quick="0"]) select#outcome{display:none}
+html:not([data-quick="0"]) #priorityWrap,html:not([data-quick="0"]) #outcomeWrap{grid-column:1/-1}
+html[data-quick="0"] .quick{display:none}
 </style>
 </head>
 <body>
@@ -189,6 +202,8 @@ html[data-care="0"] #careSec,html[data-cancel="0"] #cancelSec,html[data-totals="
 <label class="chk"><input type="checkbox" data-toggle="care"> Patient care times</label>
 <label class="chk"><input type="checkbox" data-toggle="cancel"> Call cancelled section</label>
 <label class="chk"><input type="checkbox" data-toggle="notes"> Notes box</label>
+<label class="chk"><input type="checkbox" data-toggle="rownow"> Set to now button on every time row</label>
+<label class="chk"><input type="checkbox" data-toggle="quick"> Tap buttons for priority and outcome</label>
 <label class="chk"><input type="checkbox" data-toggle="totals"> Totals by unit or crew</label>
 </div></div>
 <div class="setgrp"><label>Order of the times on the form (also sets the Stamp now sequence)</label>
@@ -210,6 +225,7 @@ html[data-care="0"] #careSec,html[data-cancel="0"] #cancelSec,html[data-totals="
 <p class="note" id="prefillNote" hidden style="margin:-4px 0 12px"></p>
 <form id="f" onsubmit="return false">
 <div class="grid">
+<div class="full" id="tplWrap" hidden><label>Quick start: unit and crew</label><div class="chips" id="tplChips"></div></div>
 <div><label for="date">Date</label><input type="date" id="date"></div>
 <div><label for="run">Run number</label><input id="run" inputmode="text" autocomplete="off"></div>
 <div><label for="type">Run type</label>
@@ -218,18 +234,18 @@ html[data-care="0"] #careSec,html[data-cancel="0"] #cancelSec,html[data-totals="
 <div class="full"><label>Crew</label><div class="crewgrid" id="crewBoxes"></div>
 <div class="chips" id="crewChips"></div>
 <div class="actions" style="margin-top:8px"><button type="button" id="addCrew" style="min-height:40px">+ Add crew member</button><button type="button" id="delCrew" style="min-height:40px">Remove last</button></div></div>
-<div><label for="priority">Priority</label><select id="priority"><option value="">–</option><option>Priority 1</option><option>Priority 2</option><option>Priority 3</option></select></div>
-<div><label for="outcome">Outcome</label><select id="outcome"><option value="">–</option><option>Transported</option><option>Refused transport</option><option>Treated, no transport</option><option>Cancelled</option><option>No patient found</option><option>Standby complete</option></select></div>
+<div id="priorityWrap"><label for="priority">Priority</label><div class="quick" data-for="priority"></div><select id="priority"><option value="">–</option><option>Priority 1</option><option>Priority 2</option><option>Priority 3</option></select></div>
+<div id="outcomeWrap"><label for="outcome">Outcome</label><div class="quick" data-for="outcome"></div><select id="outcome"><option value="">–</option><option>Transported</option><option>Refused transport</option><option>Treated, no transport</option><option>Cancelled</option><option>No patient found</option><option>Standby complete</option></select></div>
 <div class="full"><label for="from">Pickup location</label><input id="from" list="places"></div>
 <div class="full"><label for="to">Destination</label><input id="to" list="places"><datalist id="places"></datalist></div>
 </div>
 
 <h2 style="margin-top:20px">Times and odometer</h2>
-<button type="button" class="primary" id="stamp" style="margin-bottom:12px">Stamp now</button>
+<div class="stampbar"><button type="button" class="primary" id="stamp">Stamp now</button><button type="button" id="unstamp" hidden>Undo</button></div>
 <div id="stops"></div>
 
-<div id="cancelSec">
-<h2 style="margin-top:20px">Call cancelled</h2>
+<details class="fold" id="cancelSec">
+<summary>Call cancelled <span class="foldnote" id="cancelNote"></span></summary>
 <div class="grid">
 <div class="full"><label for="c_stage">Cancellation</label>
 <select id="c_stage"><option value="">Not cancelled</option><option>Cancelled prior to enroute</option><option>Cancelled enroute</option><option>Cancelled on scene</option></select></div>
@@ -242,7 +258,7 @@ html[data-care="0"] #careSec,html[data-cancel="0"] #cancelSec,html[data-totals="
 <div class="full"><label for="c_by">Person cancelling</label><input id="c_by" autocomplete="off"></div>
 </div>
 </div>
-</div>
+</details>
 
 <div class="warn" id="warn" hidden></div>
 <p class="note" id="autosaveNote" role="status" aria-live="polite" style="margin:8px 0 0"></p>
@@ -378,7 +394,7 @@ async function recoverFromMirror() {
 }
 
 // ---- layout settings: saved as one small object and applied as data-* attributes on <html> ----
-const LAYDEF = { size: "m", density: "comfy", width: "narrow", cols: "2", order: "form", clock: "1", logo: "1", intro: "1", backup: "1", care: "1", cancel: "1", notes: "1", totals: "1" };
+const LAYDEF = { size: "m", density: "comfy", width: "narrow", cols: "2", order: "form", clock: "1", logo: "1", intro: "1", backup: "1", care: "1", cancel: "1", notes: "1", totals: "1", quick: "1", rownow: "0" };
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem(LAYKEY)) || {}; } catch {}
 function applyLayout() {
@@ -432,10 +448,10 @@ const stopHtml = ([k, name]) => `<div class="stop" data-k="${k}">
   <div class="row" style="margin-bottom:10px">
     <div${hasOdo(k) ? "" : ' style="grid-column:1/-1"'}><label for="t_${k}">${name} time<span class="ts" id="ts_${k}"></span></label><input type="text" inputmode="numeric" placeholder="HH:MM:SS" maxlength="8" autocomplete="off" class="tm" id="t_${k}"></div>
     ${hasOdo(k) ? `<div><label for="o_${k}">${name} odometer</label><input type="number" step="0.1" min="0" inputmode="decimal" id="o_${k}"></div>` : ""}
-    <button type="button" class="now" data-k="${k}" style="grid-column:1/-1;min-height:40px">Set ${name.toLowerCase()} time to now</button>
+    <button type="button" class="now${skipStamp(k) ? "" : " seqnow"}" data-k="${k}" style="grid-column:1/-1;min-height:40px">Set ${name.toLowerCase()} time to now</button>
   </div>${k === "bv" ? vitalsHtml : ""}</div>`;
 $("stops").innerHTML = `<div id="runStops">${STOPS.filter(([k]) => !isCare(k)).map(stopHtml).join("")}</div>` +
-  `<div id="careSec"><h2 style="margin-top:20px">Patient care times</h2><div id="careStops">${STOPS.filter(([k]) => isCare(k)).map(stopHtml).join("")}</div></div>`;
+  `<details class="fold" id="careSec"><summary>Patient care times <span class="foldnote" id="careNote"></span></summary><div id="careStops">${STOPS.filter(([k]) => isCare(k)).map(stopHtml).join("")}</div></details>`;
 
 document.querySelectorAll(".now").forEach(b => b.onclick = () => {
   const d = new Date();
@@ -528,7 +544,31 @@ function checks(r) {
   return w;
 }
 
-function update() {
+let lazyT = null;
+function lazyWork() { clearTimeout(lazyT); lazyT = null; saveDraft(); renderChips(); }
+const careCount = () => STOPS.filter(([k]) => isCare(k) && $("t_" + k).value).length + [...document.querySelectorAll("#vitalsList .vt")].filter(i => i.value).length;
+function foldNotes() {
+  const n = careCount();
+  $("careNote").textContent = n ? "(" + n + " entered)" : "";
+  $("cancelNote").textContent = $("c_stage").value ? "(" + $("c_stage").value + ")" : "";
+}
+function syncFolds() { $("careSec").open = careCount() > 0; $("cancelSec").open = !!$("c_stage").value; foldNotes(); }
+function renderQuick(id) {
+  const sel = $(id), box = document.querySelector('.quick[data-for="' + id + '"]');
+  const opts = [...sel.options].filter(o => o.value), sig = opts.map(o => o.value).join("|");
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.innerHTML = opts.map(o => `<button type="button" class="qbtn" data-v="${esc(o.value)}" aria-pressed="false">${esc(o.value)}</button>`).join("");
+  }
+  box.querySelectorAll("button").forEach(b => { const on = b.dataset.v === sel.value; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+document.querySelectorAll(".quick").forEach(box => box.addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  const sel = $(box.dataset.for); sel.value = sel.value === b.dataset.v ? "" : b.dataset.v;
+  update();
+}));
+// update(true) is used while typing: the screen updates at once, but the draft save and name chips wait for a 1 second pause.
+function update(lazy) {
   const r = readForm(), f = figures(r), w = checks(r);
   $("warn").hidden = !w.length;
   $("warn").innerHTML = w.length ? "<b>Check these:</b><br>" + w.map(esc).join("<br>") : "";
@@ -539,8 +579,8 @@ function update() {
   STOPS.forEach(([k]) => { const v = $("t_" + k).value; $("ts_" + k).textContent = /^\d{2}:\d{2}:\d{2}$/.test(v) ? v : ""; });
   $("cancelBox").hidden = !$("c_stage").value;
   const ct = $("c_time").value; $("ts_cancel").textContent = /^\d{2}:\d{2}:\d{2}$/.test(ct) ? ct : "";
-  saveDraft();
-  renderChips();
+  renderQuick("priority"); renderQuick("outcome"); foldNotes();
+  if (lazy === true) { clearTimeout(lazyT); lazyT = setTimeout(lazyWork, 1000); } else lazyWork();
   updateStamp();
 }
 
@@ -551,23 +591,32 @@ function filtered() {
 }
 const avg = a => { a = a.filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
 const sortedRuns = () => load().sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id);
-const loadAll = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+// Parsed runs are cached against the stored text, so the list is only re-parsed when it actually changes.
+let _raw = null, _runs = [];
+const loadAll = () => {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw !== _raw) { const p = JSON.parse(raw); _runs = Array.isArray(p) ? p : []; _raw = raw; }
+    return _runs.slice();
+  } catch { return []; }
+};
 const storeAll = a => { try { put(KEY, JSON.stringify(a)); autoBackup(); } catch { alert("Could not save. Browser storage may be disabled."); } };
 // load/store only touch the runs of the selected agency; other agencies' runs are left alone
 const load = () => loadAll().filter(r => r.agency === curId);
 const store = a => storeAll([...loadAll().filter(r => r.agency !== curId), ...a.map(r => ({ ...r, agency: curId }))]);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+const PAGE = 50; let shownCount = PAGE;
 function render() {
   const all = load().length, runs = filtered();
   const active = $("q").value.trim() || $("fd").value || $("td").value;
   let miles = 0, loaded = 0;
-  runs.forEach(r => { const f = figures(r); miles += f.totalMi || 0; loaded += f.loadedMi || 0; });
   const figs = runs.map(figures), ar = avg(figs.map(f => f.response)), at = avg(figs.map(f => f.transport));
+  figs.forEach(f => { miles += f.totalMi || 0; loaded += f.loadedMi || 0; });
   $("tot").innerHTML = `<span>${runs.length}${active ? " of " + all : ""} runs</span><span>${miles.toFixed(1)} total mi</span><span>${loaded.toFixed(1)} loaded mi</span>` +
     (ar != null ? `<span>Avg response ${fmtDur(Math.round(ar))}</span>` : "") + (at != null ? `<span>Avg transport ${fmtDur(Math.round(at))}</span>` : "");
-  $("list").innerHTML = runs.length ? runs.map(r => {
-    const f = figures(r);
+  $("list").innerHTML = runs.length ? runs.slice(0, shownCount).map((r, ri) => {
+    const f = figs[ri];
     const shown = STOPS.filter(([k]) => r.t[k] || (r.o[k] !== "" && r.o[k] != null));
     const log = shown.length ? `<div class="stoplog"><span class="h"></span><span class="h r">Time</span><span class="h r">Odometer</span>` +
       shown.map(([k, n]) => `<span>${n}</span><b>${esc(hms(r.t[k])) || "–"}</b><b>${hasOdo(k) ? (esc(r.o[k]) || "–") : ""}</b>`).join("") + `</div>` : "";
@@ -584,7 +633,8 @@ function render() {
       ${r.notes ? `<p>${esc(r.notes)}</p>` : ""}
       <div class="actions" style="margin-top:6px"><button data-edit="${r.id}" style="min-height:40px">Edit</button><button data-dup="${r.id}" style="min-height:40px">Duplicate</button><button class="danger" data-del="${r.id}" style="min-height:40px">Delete</button></div>
     </div>`;
-  }).join("") : `<p class="empty">${all ? "No runs match your search or dates." : "No runs yet. Fill in the form above and save your first run."}</p>`;
+  }).join("") + (runs.length > shownCount ? `<button type="button" id="moreRuns" style="width:100%;margin-top:8px;min-height:48px">Show ${Math.min(PAGE, runs.length - shownCount)} more (${runs.length - shownCount} older)</button>` : "") : `<p class="empty">${all ? "No runs match your search or dates." : "No runs yet. Fill in the form above and save your first run."}</p>`;
+  const mr = $("moreRuns"); if (mr) mr.onclick = () => { shownCount += PAGE; render(); };
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteRun(b.dataset.del));
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => startEdit(b.dataset.edit));
   document.querySelectorAll("[data-dup]").forEach(b => b.onclick = () => duplicateRun(b.dataset.dup));
@@ -623,6 +673,7 @@ function clearForm() {
   editingId = null;
   $("f").reset();
   setVitals([]);
+  syncFolds();
   $("date").value = new Date().toLocaleDateString("en-CA");
   prefill();
   setMode();
@@ -698,6 +749,7 @@ function fillForm(r) {
   setSel($("c_stage"), c.stage); $("c_time").value = c.time ? hms(c.time) : ""; $("c_reason").value = c.reason || ""; $("c_by").value = c.by || "";
   STOPS.forEach(([k]) => { $("t_" + k).value = (r.t || {})[k] ? hms(r.t[k]) : ""; if (hasOdo(k)) $("o_" + k).value = (r.o || {})[k] ?? ""; });
   setVitals(r.vitals);
+  syncFolds();
 }
 
 function restoreDraft() {
@@ -776,7 +828,9 @@ $("agencyDel").onclick = () => {
 };
 
 const nowHMS = () => { const d = new Date(), z = n => String(n).padStart(2, "0"); return z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()); };
+let lastStamp = null;
 function updateStamp() {
+  $("unstamp").hidden = !(lastStamp && $("t_" + lastStamp) && $("t_" + lastStamp).value);
   const next = STOPS.find(([k]) => !skipStamp(k) && !$("t_" + k).value);
   $("stamp").disabled = !next;
   $("stamp").textContent = next ? "Stamp now: " + next[1] : "All times stamped";
@@ -785,8 +839,10 @@ $("stamp").onclick = () => {
   const next = STOPS.find(([k]) => !skipStamp(k) && !$("t_" + k).value);
   if (!next) return;
   $("t_" + next[0]).value = nowHMS();
+  lastStamp = next[0];
   update();
 };
+$("unstamp").onclick = () => { if (lastStamp) { $("t_" + lastStamp).value = ""; lastStamp = null; update(); } };
 
 let deleted = [], undoTimer = null;
 function showUndo() {
@@ -842,6 +898,42 @@ function topCounts(items, n) {
   return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(e => e[0]).slice(0, n);
 }
 
+// Quick start: the most common unit + crew + lead + driver setups from your saved runs, one tap to fill.
+let tplList = [];
+function unitLastOdo(unit) {
+  const u = String(unit || "").trim().toLowerCase(); if (!u) return "";
+  for (const r of sortedRuns()) {
+    if (String(r.unit || "").trim().toLowerCase() !== u) continue;
+    const k = ["base", "avail", "dest", "left", "scene", "disp"].find(k => r.o && r.o[k] !== "" && r.o[k] != null);
+    if (k) return r.o[k];
+  }
+  return "";
+}
+function renderTemplates() {
+  if (editingId != null) { $("tplWrap").hidden = true; return; }
+  const m = new Map();
+  load().forEach(r => {
+    const crew = crewList(r.crew), unit = String(r.unit || "").trim();
+    if (!unit && !crew.length) return;
+    const key = JSON.stringify([unit.toLowerCase(), crew.map(x => x.toLowerCase()), String(r.lead || "").toLowerCase(), String(r.driver || "").toLowerCase()]);
+    const ord = (r.date || "") + String(r.id).padStart(16, "0"), e = m.get(key) || { n: 0, r, ord: "" };
+    e.n++; if (ord > e.ord) { e.ord = ord; e.r = r; }
+    m.set(key, e);
+  });
+  const top = [...m.values()].sort((a, b) => b.n - a.n || (a.ord < b.ord ? 1 : -1)).slice(0, 4);
+  tplList = top.map(e => e.r);
+  $("tplChips").innerHTML = tplList.map((r, i) => `<button type="button" class="chip" data-tpl="${i}">${esc([r.unit, crewLabel(r).join(", ")].filter(Boolean).join(" · "))}</button>`).join("");
+  $("tplWrap").hidden = !tplList.length;
+}
+$("tplChips").onclick = e => {
+  const b = e.target.closest("[data-tpl]"); if (!b) return;
+  const r = tplList[+b.dataset.tpl]; if (!r) return;
+  $("unit").value = r.unit || ""; setCrew(r.crew, r.lead, r.driver);
+  const odo = unitLastOdo(r.unit); if (odo !== "") $("o_disp").value = odo;
+  $("prefillNote").textContent = "Unit, crew, lead and driver filled from a common setup" + (odo !== "" ? ", and the starting odometer from that unit's last run" : "") + ". Change anything that is different today.";
+  $("prefillNote").hidden = false;
+  update();
+};
 function renderChips() {
   const runs = load();
   const have = new Set(getCrew().map(x => x.toLowerCase()));
@@ -850,6 +942,7 @@ function renderChips() {
   const cur = $("unit").value.trim().toLowerCase();
   const units = topCounts(runs.map(r => r.unit), 10).filter(u => u.toLowerCase() !== cur).slice(0, 4);
   $("unitChips").innerHTML = units.map(u => `<button type="button" class="chip" data-unit="${esc(u)}">${esc(u)}</button>`).join("");
+  renderTemplates();
   $("places").innerHTML = topCounts(runs.flatMap(r => [r.from, r.to]), 50).map(x => `<option value="${esc(x)}">`).join("");
 }
 
@@ -962,9 +1055,11 @@ $("clear").onclick = () => {
   if (hasContent() && !confirm(editingId != null ? "Discard your changes to this run?" : "Clear everything you entered?")) return;
   clearForm();
 };
-$("f").addEventListener("input", update);
-$("f").addEventListener("change", update);
-["q", "fd", "td"].forEach(id => $(id).addEventListener("input", render));
+$("f").addEventListener("input", () => update(true));
+$("f").addEventListener("change", () => update());
+let searchT = null;
+$("q").addEventListener("input", () => { clearTimeout(searchT); searchT = setTimeout(() => { shownCount = PAGE; render(); }, 250); });
+["fd", "td"].forEach(id => $(id).addEventListener("input", () => { shownCount = PAGE; render(); }));
 $("clearFilter").onclick = () => { $("q").value = ""; $("fd").value = ""; $("td").value = ""; render(); };
 document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => {
   const iso = d => d.toLocaleDateString("en-CA"), now = new Date();
